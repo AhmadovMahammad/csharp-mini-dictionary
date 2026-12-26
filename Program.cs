@@ -4,19 +4,37 @@ public abstract class Program
 {
     public static void Main()
     {
-        var dict = new MiniDictionary();
+        Dictionary<int, int> a = new Dictionary<int, int>();
+        a.ContainsKey(1);
+        
+        MiniDictionary dict = new MiniDictionary();
 
-        int[] keys = [3, 13, 23, 33, 4, 5, 6];
+        Random random = new Random(42);
 
-        foreach (int key in keys)
+        HashSet<int> keys = new HashSet<int>();
+
+        while (keys.Count < 30)
         {
-            dict.Add(key, key * 10);
+            int key = random.Next(-1000, 1000);
+
+            if (keys.Add(key))
+            {
+                dict.Add(key, key * 10);
+            }
         }
 
         dict.Print();
 
-        dict.Remove(13);
+        int lost = 0;
 
-        dict.Print();
+        foreach (int key in keys)
+        {
+            if (!dict.Remove(key))
+            {
+                lost++;
+            }
+        }
+
+        Console.WriteLine($"Lost: {lost}");
     }
 }

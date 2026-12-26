@@ -1,17 +1,13 @@
 namespace test_dictionary;
 
-public class Node
-{
-    public int Key { get; set; }
-    public int Value { get; set; }
-    public Node? Next { get; set; }
-}
-
-public class MiniDictionary
+public partial class MiniDictionary
 {
     private Node?[] _buckets = new Node [10];
 
     private int _count;
+
+
+    public int Count => _count;
 
     public void Add(int key, int value)
     {
@@ -74,6 +70,12 @@ public class MiniDictionary
         return false;
     }
 
+    public void Clear()
+    {
+        _buckets = new Node?[10];
+        _count = 0;
+    }
+
 
     private void Resize()
     {
@@ -86,24 +88,26 @@ public class MiniDictionary
 
         foreach (var oldHead in _buckets)
         {
-            for (Node? currentNode = oldHead; currentNode is not null; currentNode = currentNode.Next)
+            Node? currentNode = oldHead;
+
+            while (currentNode != null)
             {
                 int newIndex = GetIndex(currentNode.Key, newBuckets.Length);
 
                 Node? newHead = newBuckets[newIndex];
 
-                Node movingNode = currentNode;
+                Node? leftoverNode = currentNode.Next;
 
-                // TODO: bug
-                movingNode.Next = newHead;
+                currentNode.Next = newHead;
 
-                newBuckets[newIndex] = movingNode;
+                newBuckets[newIndex] = currentNode;
+
+                currentNode = leftoverNode;
             }
         }
 
         _buckets = newBuckets;
     }
-
 
     private int GetIndex(int key, int? newSize = null)
     {
@@ -112,20 +116,10 @@ public class MiniDictionary
     }
 
 
-    public void Print()
+    private class Node
     {
-        for (int i = 0; i < _buckets.Length; i++)
-        {
-            Console.Write($"[{i}] ");
-
-            for (Node? node = _buckets[i]; node is not null; node = node.Next)
-            {
-                Console.Write($"({node.Key}: {node.Value}) -> ");
-            }
-
-            Console.WriteLine("null");
-        }
-
-        Console.WriteLine();
+        public int Key { get; set; }
+        public int Value { get; set; }
+        public Node? Next { get; set; }
     }
 }
