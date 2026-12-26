@@ -37,7 +37,7 @@ say that the ideal load factor is 0.7 (7 elements / 10 cells).
 ## TODO
 
 - [X] Fix `Resize` so no elements are lost while moving chains
-- [ ] Make the dictionary generic (`TKey`, `TValue`)
+- [X] Make the dictionary generic (`TKey`, `TValue`)
 - [X] Add `TryAdd`
 - [X] Add `TryGetValue`
 - [X] Add an indexer (`dictionary[key]`)

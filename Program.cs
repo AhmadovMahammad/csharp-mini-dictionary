@@ -4,7 +4,7 @@ public abstract class Program
 {
     public static void Main()
     {
-        MiniDictionary dict = new MiniDictionary();
+        MiniDictionary<int, int> dict = new MiniDictionary<int, int>();
 
         Random random = new Random(42);
 

@@ -1,6 +1,6 @@
 namespace test_dictionary;
 
-public partial class MiniDictionary
+public partial class MiniDictionary<TKey, TValue> where TKey : notnull
 {
     // only for debugging during development
     public void Print()

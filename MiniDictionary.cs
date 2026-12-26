@@ -1,6 +1,6 @@
 namespace test_dictionary;
 
-public partial class MiniDictionary
+public partial class MiniDictionary<TKey, TValue> where TKey : notnull
 {
     private Node?[] _buckets = new Node [10];
 
@@ -9,7 +9,7 @@ public partial class MiniDictionary
 
     public int Count => _count;
 
-    public int this[int key]
+    public TValue this[TKey key]
     {
         get
         {
@@ -32,7 +32,7 @@ public partial class MiniDictionary
         }
     }
 
-    public void Add(int key, int value)
+    public void Add(TKey key, TValue value)
     {
         if (!TryAdd(key, value))
         {
@@ -40,7 +40,7 @@ public partial class MiniDictionary
         }
     }
 
-    public bool TryAdd(int key, int value)
+    public bool TryAdd(TKey key, TValue value)
     {
         if (FindNode(key) != null)
         {
@@ -66,7 +66,7 @@ public partial class MiniDictionary
         return true;
     }
 
-    public bool TryGetValue(int key, out int value)
+    public bool TryGetValue(TKey key, out TValue? value)
     {
         if (FindNode(key) is { } current)
         {
@@ -74,18 +74,19 @@ public partial class MiniDictionary
             return true;
         }
 
-        value = 0;
+        value = default;
         return false;
     }
 
-    public bool Remove(int key)
+    public bool Remove(TKey key)
     {
         int index = GetIndex(key);
 
         if (_buckets[index] is { } current)
         {
             // case 1: it is the first node, so the bucket starts from the second one now
-            if (current.Key == key)
+            // if (current.Key == key)
+            if (EqualityComparer<TKey>.Default.Equals(current.Key, key))
             {
                 _buckets[index] = current.Next;
                 _count--;
@@ -95,7 +96,8 @@ public partial class MiniDictionary
             // case 2: middle or last node, we look at the next one and skip it
             while (current is not null)
             {
-                if (current.Next != null && current.Next.Key == key)
+                // if (current.Next != null && current.Next.Key == key)
+                if (current.Next != null && EqualityComparer<TKey>.Default.Equals(current.Next.Key, key))
                 {
                     current.Next = current.Next.Next;
                     _count--;
@@ -109,7 +111,7 @@ public partial class MiniDictionary
         return false;
     }
 
-    public bool ContainsKey(int key)
+    public bool ContainsKey(TKey key)
     {
         return FindNode(key) != null;
     }
@@ -153,14 +155,14 @@ public partial class MiniDictionary
         _buckets = newBuckets;
     }
 
-    private int GetIndex(int key, int? newSize = null)
+    private int GetIndex(TKey key, int? newSize = null)
     {
         int capacity = newSize ?? _buckets.Length;
         return (key.GetHashCode() & 0x7FFFFFFF) % capacity;
     }
 
 
-    private Node? FindNode(int key)
+    private Node? FindNode(TKey key)
     {
         int index = GetIndex(key);
 
@@ -168,7 +170,7 @@ public partial class MiniDictionary
 
         while (current != null)
         {
-            if (current.Key == key)
+            if (EqualityComparer<TKey>.Default.Equals(current.Key, key))
             {
                 return current;
             }
@@ -179,11 +181,10 @@ public partial class MiniDictionary
         return null;
     }
 
-
     private class Node
     {
-        public int Key { get; set; }
-        public int Value { get; set; }
+        public required TKey Key { get; init; }
+        public required TValue Value { get; set; }
         public Node? Next { get; set; }
     }
 }
