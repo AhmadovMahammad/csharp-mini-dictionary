@@ -4,9 +4,6 @@ public abstract class Program
 {
     public static void Main()
     {
-        Dictionary<int, int> a = new Dictionary<int, int>();
-        a.ContainsKey(1);
-        
         MiniDictionary dict = new MiniDictionary();
 
         Random random = new Random(42);
@@ -23,18 +20,15 @@ public abstract class Program
             }
         }
 
+        int storedKey = keys.First();
+
         dict.Print();
 
-        int lost = 0;
+        Console.WriteLine($"existence of key 13 : {dict.ContainsKey(13)}");
 
-        foreach (int key in keys)
+        if (!dict.TryAdd(storedKey, storedKey * 10))
         {
-            if (!dict.Remove(key))
-            {
-                lost++;
-            }
+            Console.WriteLine($"Could not add the key : {storedKey}, because it already exists!");
         }
-
-        Console.WriteLine($"Lost: {lost}");
     }
 }
